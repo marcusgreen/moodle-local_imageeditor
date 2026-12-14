@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect;
+namespace local_imageeditor;
 
-use qtype_imageselect\local\imageeditor\external\generate_image;
-use qtype_imageselect\local\imageeditor\external\update_image;
-use qtype_imageselect\local\imageeditor\imageeditor;
+use local_imageeditor\external\generate_image;
+use local_imageeditor\external\update_image;
+use local_imageeditor\imageeditor;
 
 /**
  * Tests for the image editor's web services.
  *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -39,7 +39,7 @@ final class imageeditor_test extends \advanced_testcase {
     protected function png(): string {
         global $CFG;
         return base64_encode(file_get_contents($CFG->dirroot .
-            '/question/type/imageselect/tests/fixtures/sampleimages/small_150x150.jpg'));
+            '/local/imageeditor/tests/fixtures/sampleimages/small_150x150.jpg'));
     }
 
     public function test_saves_into_own_draft_area(): void {
@@ -97,7 +97,7 @@ final class imageeditor_test extends \advanced_testcase {
         global $DB;
         $this->resetAfterTest();
         $this->assertTrue($DB->record_exists('external_functions', ['name' => imageeditor::WS_FUNCTION]));
-        $this->assertFalse($DB->record_exists('external_functions', ['name' => 'qtype_imageselect_imageeditable_update_image']));
+        $this->assertFalse($DB->record_exists('external_functions', ['name' => 'qtype_imageselect_imageeditor_update_image']));
     }
 
     /**
@@ -166,7 +166,7 @@ final class imageeditor_test extends \advanced_testcase {
             'itemid' => file_get_unused_draft_itemid(),
             'filepath' => '/',
             'filename' => 'generated.jpg',
-        ], $CFG->dirroot . '/question/type/imageselect/tests/fixtures/sampleimages/large_1200x800.jpg');
+        ], $CFG->dirroot . '/local/imageeditor/tests/fixtures/sampleimages/large_1200x800.jpg');
         $response = new \core_ai\aiactions\responses\response_generate_image(success: true);
         $response->set_response_data(['draftfile' => $file, 'revisedprompt' => 'A cow']);
         return $response;
@@ -235,7 +235,7 @@ final class imageeditor_test extends \advanced_testcase {
         $other = $this->getDataGenerator()->create_and_enrol(get_course($context->instanceid), 'editingteacher');
         $this->setUser($other);
 
-        $this->expectExceptionMessage(get_string('imageeditor_aipolicynotaccepted', imageeditor::COMPONENT));
+        $this->expectExceptionMessage(get_string('aipolicynotaccepted', imageeditor::COMPONENT));
         generate_image::execute($context->id, 'A cow', file_get_unused_draft_itemid());
     }
 
@@ -286,20 +286,18 @@ final class imageeditor_test extends \advanced_testcase {
 
     public function test_backend_choice(): void {
         $this->resetAfterTest();
-        $this->assertInstanceOf(\qtype_imageselect\local\imageeditor\ai\core_ai::class,
-            \qtype_imageselect\local\imageeditor\ai\backend::get());
+        $this->assertInstanceOf(ai\core_ai::class, ai\backend::get());
         set_config(imageeditor::SETTING_BACKEND, 'local_ai_manager', imageeditor::COMPONENT);
-        $backend = \qtype_imageselect\local\imageeditor\ai\backend::get();
-        $this->assertInstanceOf(\qtype_imageselect\local\imageeditor\ai\local_ai_manager::class, $backend);
+        $backend = ai\backend::get();
+        $this->assertInstanceOf(ai\local_ai_manager::class, $backend);
         $this->assertSame('local_ai_manager', $backend->get_name());
         // An unknown value falls back to core AI.
         set_config(imageeditor::SETTING_BACKEND, 'tool_aiconnect', imageeditor::COMPONENT);
-        $this->assertInstanceOf(\qtype_imageselect\local\imageeditor\ai\core_ai::class,
-            \qtype_imageselect\local\imageeditor\ai\backend::get());
+        $this->assertInstanceOf(ai\core_ai::class, ai\backend::get());
     }
 
     public function test_local_ai_manager_without_image_tool(): void {
-        if (!\qtype_imageselect\local\imageeditor\ai\local_ai_manager::is_installed()) {
+        if (!ai\local_ai_manager::is_installed()) {
             $this->markTestSkipped('local_ai_manager is not installed.');
         }
         $this->resetAfterTest();
@@ -319,4 +317,3 @@ final class imageeditor_test extends \advanced_testcase {
         }
     }
 }
-

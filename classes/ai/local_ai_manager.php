@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect\local\imageeditor\ai;
+namespace local_imageeditor\ai;
 
-use qtype_imageselect\local\imageeditor\imageeditor;
+use local_imageeditor\imageeditor;
 
 /**
  * Image generation with local_ai_manager (https://github.com/mebis-lp/moodle-local_ai_manager),
@@ -24,7 +24,7 @@ use qtype_imageselect\local\imageeditor\imageeditor;
  * confirmation apply. Availability follows assignfeedback_aif: "hidden"
  * hides the AI row, "disabled" shows it with Generate disabled and the reason.
  *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -96,7 +96,7 @@ class local_ai_manager extends backend {
         $hook->add_purpose_usage_description(
             self::PURPOSE,
             imageeditor::COMPONENT,
-            get_string('imageeditor_aipurposeplace', imageeditor::COMPONENT)
+            get_string('aipurposeplace', imageeditor::COMPONENT)
         );
     }
 
@@ -106,6 +106,6 @@ class local_ai_manager extends backend {
      * @return string
      */
     protected static function fallback_message(): string {
-        return get_string('imageeditor_aistatus_backendunavailable', imageeditor::COMPONENT);
+        return get_string('aistatus_backendunavailable', imageeditor::COMPONENT);
     }
 }

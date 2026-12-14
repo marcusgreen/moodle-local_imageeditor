@@ -14,12 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect\local\imageeditor;
+namespace local_imageeditor;
 
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once($CFG->libdir . '/form/filepicker.php');
+
+use local_imageeditor\output\editor;
 
 /**
  * The image editor form element: a file picker for one image, with crop,
@@ -28,7 +30,7 @@ require_once($CFG->libdir . '/form/filepicker.php');
  *
  * Based on the single image element by Bas Brands.
  *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2021 Bas Brands <bas@moodle.com>, 2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -58,7 +60,7 @@ class form_element extends \MoodleQuickForm_filepicker {
         $this->_type = imageeditor::ELEMENT_TYPE;
         // Forms are built before the page header, so the cropper styles can still be added here.
         if (!$PAGE->requires->is_head_done()) {
-            $PAGE->requires->css(new \moodle_url('/' . self::get_plugin_path() . '/amd/src/imageeditor/cropper.css'));
+            $PAGE->requires->css(new \moodle_url('/' . self::get_plugin_path() . '/amd/src/cropper.css'));
         }
     }
 
@@ -99,7 +101,7 @@ class form_element extends \MoodleQuickForm_filepicker {
     /**
      * The path of the component that holds the editor, relative to the web root.
      *
-     * @return string for example "question/type/imageselect".
+     * @return string for example "local/imageeditor".
      */
     protected static function get_plugin_path(): string {
         global $CFG;

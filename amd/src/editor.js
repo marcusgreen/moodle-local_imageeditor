@@ -19,7 +19,7 @@
  */
 
  import Ajax from 'core/ajax';
- import Cropper from 'qtype_imageselect/imageeditor/cropper';
+ import Cropper from 'local_imageeditor/cropper';
  import {get_string as getString} from 'core/str';
  import Templates from 'core/templates';
  import Notification from 'core/notification';
@@ -81,10 +81,9 @@
   * transform and start a new edit history.
   */
  /**
-  * The component that holds the editor. Change this, and COMPONENT in
-  * classes/local/imageeditor/imageeditor.php, if the editor is moved.
+  * The component that holds the editor, as imageeditor::COMPONENT in PHP.
   */
- const COMPONENT = 'qtype_imageselect';
+ const COMPONENT = 'local_imageeditor';
 
  const imageChangedEvent = COMPONENT + ':imagechanged';
 
@@ -291,7 +290,7 @@
   */
  const updateImage = args => {
      const request = {
-         methodname: COMPONENT + '_imageeditor_update_image',
+         methodname: COMPONENT + '_update_image',
          args: args
      };
 
@@ -423,7 +422,7 @@
          img.setAttribute('src', filedata);
          img.addEventListener('load', () => {
              if (img.naturalWidth < 512) {
-                 getString('imageeditor_resolutionlow', COMPONENT).done(message => {
+                 getString('resolutionlow', COMPONENT).done(message => {
                      showImageAlert(imageHandler, message);
                  });
              }

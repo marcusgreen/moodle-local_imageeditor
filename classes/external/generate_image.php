@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect\local\imageeditor\external;
+namespace local_imageeditor\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
-use qtype_imageselect\local\imageeditor\ai;
-use qtype_imageselect\local\imageeditor\imageeditor;
+use local_imageeditor\ai;
+use local_imageeditor\imageeditor;
 
 /**
  * Generate an image with AI and put it into one of the current user's draft
  * areas, for the image editor. Uses the AI system chosen in the settings
  * (see ai\backend).
  *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -72,7 +72,7 @@ class generate_image extends external_api {
         self::validate_context($context);
         $status = imageeditor::get_ai_status($context);
         if (!$status->available) {
-            throw new \moodle_exception('imageeditor_ainotavailable', imageeditor::COMPONENT);
+            throw new \moodle_exception('ainotavailable', imageeditor::COMPONENT);
         }
         $prompttext = trim($prompttext);
         if ($prompttext === '' || $draftitemid <= 0) {
@@ -83,7 +83,7 @@ class generate_image extends external_api {
         }
         $backend = ai\backend::get();
         if ($error = $backend->get_precondition_error($context)) {
-            throw new \moodle_exception('imageeditor_aipolicynotaccepted', imageeditor::COMPONENT, '', null, $error);
+            throw new \moodle_exception('aipolicynotaccepted', imageeditor::COMPONENT, '', null, $error);
         }
 
         $error = $backend->generate($context, $prompttext, $draftitemid);

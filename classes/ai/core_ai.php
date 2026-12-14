@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect\local\imageeditor\ai;
+namespace local_imageeditor\ai;
 
-use qtype_imageselect\local\imageeditor\imageeditor;
+use local_imageeditor\imageeditor;
 
 /**
  * Image generation with Moodle's AI subsystem (core_ai, Moodle 4.5 and later):
  * the site's AI providers, logging, rate limits and AI policy.
  *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -60,7 +60,7 @@ class core_ai extends backend {
     public function get_precondition_error(\context $context): ?string {
         global $USER;
         if (!\core_ai\manager::get_user_policy_status($USER->id)) {
-            return get_string('imageeditor_aipolicynotaccepted', imageeditor::COMPONENT);
+            return get_string('aipolicynotaccepted', imageeditor::COMPONENT);
         }
         return null;
     }

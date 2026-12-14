@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect\local\imageeditor;
+namespace local_imageeditor\output;
+
+use local_imageeditor\imageeditor;
 
 /**
  * The image editor's HTML, for the form element. Display with
@@ -22,7 +24,7 @@ namespace qtype_imageselect\local\imageeditor;
  *
  * Based on the image editable output by Bas Brands.
  *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2021 Bas Brands, 2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -90,7 +92,7 @@ class editor implements \core\output\named_templatable, \renderable {
     }
 
     /**
-     * Export this data so it can be used as the context for a mustache template (qtype_imageselect/imageeditor/editor).
+     * Export this data so it can be used as the context for a mustache template (local_imageeditor/editor).
      *
      * @param renderer_base $output typically, the renderer that's calling this function
      * @return array data context for a mustache template
@@ -150,6 +152,6 @@ class editor implements \core\output\named_templatable, \renderable {
      * @return string
      */
     public function get_template_name(\renderer_base $renderer): string {
-        return imageeditor::COMPONENT . '/imageeditor/editor';
+        return imageeditor::COMPONENT . '/editor';
     }
 }

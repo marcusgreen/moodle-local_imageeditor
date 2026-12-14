@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect\local\imageeditor\external;
+namespace local_imageeditor\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
-use qtype_imageselect\local\imageeditor\imageeditor;
+use local_imageeditor\imageeditor;
 
 /**
  * Save or clear the image in one of the current user's draft areas, for the
  * image editor. The form that holds the editor saves the draft area later.
  *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2021 Bas Brands, 2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

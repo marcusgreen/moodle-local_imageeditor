@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect\local\imageeditor\ai;
+namespace local_imageeditor\ai;
 
-use qtype_imageselect\local\imageeditor\imageeditor;
+use local_imageeditor\imageeditor;
 
 /**
  * An AI system that can generate images for the image editor.
@@ -25,7 +25,7 @@ use qtype_imageselect\local\imageeditor\imageeditor;
  * qtype_aitext and assignfeedback_aif. All code for a back end lives in its
  * subclass, so adding one means adding a class and a choice in BACKENDS.
  *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

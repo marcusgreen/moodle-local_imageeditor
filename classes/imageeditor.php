@@ -14,60 +14,47 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-namespace qtype_imageselect\local\imageeditor;
+namespace local_imageeditor;
 
 /**
- * An image upload form element with crop, rotate, flip, undo and redo.
+ * An image upload form element with crop, rotate, flip, undo and redo, and
+ * optionally image generation with AI.
  *
- * Self-contained so it can be used in other forms, and later moved into its
- * own plugin. Everything that belongs to it:
+ * To use it in a form, call register_form_element() before the form class is
+ * defined, then add an element of type ELEMENT_TYPE. Its value is a draft item
+ * id, as for filepicker. Images are only ever written to the current user's
+ * draft area, like the core file picker, so the form saves the draft area into
+ * its own file area with file_save_draft_area_files().
  *
- * - classes/local/imageeditor/ (this namespace): the form element, the
- *   renderable, the web services and ai/ (the AI systems for generating images).
- * - templates/imageeditor/editor.mustache
- * - amd/src/imageeditor/ (editor.js, cropper.js, cropper.css)
- * - strings starting with "imageeditor_" in lang/
- * - the "Image editor" section of styles.css
- * - the functions in db/services.php named by WS_FUNCTION and WS_GENERATE
- * - the capability CAP_GENERATE in db/access.php, the settings SETTING_AI and
- *   SETTING_BACKEND, and the local_ai_manager hook in db/hooks.php
- * - the cropper.js entry in thirdpartylibs.xml
- * - tests: tests/behat/image_editor.feature and the image slot steps in
- *   tests/behat/behat_qtype_imageselect.php
+ * AI image generation is off unless the admin turns on SETTING_AI. A form can
+ * check get_ai_status() and offer its own way to generate an image, calling
+ * the WS_GENERATE web service with the editor's draft item id.
  *
- * To move it, copy those, then change COMPONENT here and the COMPONENT
- * constant in amd/src/imageeditor/editor.js, the namespace, and the
- * component name in the template and string keys.
- *
- * Images are only ever written to the current user's draft area, like the
- * core file picker. The form that uses the element saves the draft area
- * into its own file area with file_save_draft_area_files().
- *
- * @package    qtype_imageselect
+ * @package    local_imageeditor
  * @copyright  2026 Marcus Green
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class imageeditor {
     /** The component that holds the editor's templates, strings and JavaScript. */
-    const COMPONENT = 'qtype_imageselect';
+    const COMPONENT = 'local_imageeditor';
 
     /** The QuickForm element type name. */
     const ELEMENT_TYPE = 'imageeditor';
 
     /** The web service the JavaScript calls to save an edited image. */
-    const WS_FUNCTION = self::COMPONENT . '_imageeditor_update_image';
+    const WS_FUNCTION = self::COMPONENT . '_update_image';
 
     /** Longest side, in pixels, that saved images are scaled down to. */
     const MAX_SIZE = 563;
 
     /** The web service that generates an image with AI into an editor. */
-    const WS_GENERATE = self::COMPONENT . '_imageeditor_generate_image';
+    const WS_GENERATE = self::COMPONENT . '_generate_image';
 
     /** The admin setting (in COMPONENT) that turns AI image generation on. */
     const SETTING_AI = 'aigenerateimage';
 
     /** The capability needed to generate images with AI. */
-    const CAP_GENERATE = 'qtype/imageselect:generateimage';
+    const CAP_GENERATE = 'local/imageeditor:generateimage';
 
     /**
      * Register the form element, so forms can add it by ELEMENT_TYPE.
@@ -79,7 +66,7 @@ class imageeditor {
     /** The admin setting (in COMPONENT) that picks the AI system, see ai\backend::BACKENDS. */
     const SETTING_BACKEND = 'aibackend';
 
-    /** Reason codes from get_ai_status(), each with an imageeditor_aistatus_* string. */
+    /** Reason codes from get_ai_status(), each with an aistatus_* string. */
     const AI_SETTING_OFF = 'settingoff';
     /** The user lacks CAP_GENERATE. */
     const AI_NO_CAPABILITY = 'nocapability';
@@ -129,11 +116,11 @@ class imageeditor {
     /**
      * Get one of the editor's strings.
      *
-     * @param string $identifier the string name without the "imageeditor_" prefix.
+     * @param string $identifier the string name.
      * @param mixed $a value to put into the string.
      * @return string
      */
     public static function get_string(string $identifier, $a = null): string {
-        return get_string('imageeditor_' . $identifier, self::COMPONENT, $a);
+        return get_string($identifier, self::COMPONENT, $a);
     }
 }
