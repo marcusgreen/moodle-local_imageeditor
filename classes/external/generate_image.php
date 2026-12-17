@@ -43,29 +43,38 @@ class generate_image extends external_api {
             'contextid' => new external_value(PARAM_INT, 'The context the image is for'),
             'prompttext' => new external_value(PARAM_RAW, 'What the image should show'),
             'draftitemid' => new external_value(PARAM_INT, 'Draft item id of the editor to put the image in'),
+            'maxsize' => new external_value(
+                PARAM_INT,
+                'Longest side to scale down to, 0 for the default',
+                VALUE_DEFAULT,
+                0
+            ),
         ]);
     }
 
     /**
-     * Generate the image and save it, scaled down to imageeditor::MAX_SIZE,
-     * as the only file in the draft area.
+     * Generate the image and save it, scaled down to maxsize
+     * (imageeditor::MAX_SIZE by default), as the only file in the draft area.
      *
      * @param int $contextid
      * @param string $prompttext
      * @param int $draftitemid
+     * @param int $maxsize longest side in pixels, 0 for imageeditor::MAX_SIZE.
      * @return array see execute_returns().
      */
-    public static function execute(int $contextid, string $prompttext, int $draftitemid): array {
+    public static function execute(int $contextid, string $prompttext, int $draftitemid, int $maxsize = 0): array {
         global $USER;
 
         [
             'contextid' => $contextid,
             'prompttext' => $prompttext,
             'draftitemid' => $draftitemid,
+            'maxsize' => $maxsize,
         ] = self::validate_parameters(self::execute_parameters(), [
             'contextid' => $contextid,
             'prompttext' => $prompttext,
             'draftitemid' => $draftitemid,
+            'maxsize' => $maxsize,
         ]);
 
         $context = \context::instance_by_id($contextid);
@@ -86,7 +95,7 @@ class generate_image extends external_api {
             throw new \moodle_exception('aipolicynotaccepted', imageeditor::COMPONENT, '', null, $error);
         }
 
-        $error = $backend->generate($context, $prompttext, $draftitemid);
+        $error = $backend->generate($context, $prompttext, $draftitemid, imageeditor::get_max_size($maxsize));
         if ($error !== null) {
             return ['success' => false, 'fileurl' => '', 'error' => $error];
         }

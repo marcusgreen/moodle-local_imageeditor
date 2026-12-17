@@ -47,6 +47,9 @@ class imageeditor {
     /** Longest side, in pixels, that saved images are scaled down to. */
     const MAX_SIZE = 563;
 
+    /** The largest maxsize a form may ask for, whatever the client sends. */
+    const MAX_SIZE_LIMIT = 2000;
+
     /** The web service that generates an image with AI into an editor. */
     const WS_GENERATE = self::COMPONENT . '_generate_image';
 
@@ -111,6 +114,19 @@ class imageeditor {
             return (object) ['available' => false, 'reason' => self::AI_NO_CAPABILITY, 'message' => null, 'disabled' => null];
         }
         return ai\backend::get()->get_status($context);
+    }
+
+    /**
+     * The longest side, in pixels, to scale a saved image down to.
+     *
+     * @param int $maxsize the size a form asked for, or 0 for the default MAX_SIZE.
+     * @return int between 1 and MAX_SIZE_LIMIT.
+     */
+    public static function get_max_size(int $maxsize = 0): int {
+        if ($maxsize <= 0) {
+            return self::MAX_SIZE;
+        }
+        return min($maxsize, self::MAX_SIZE_LIMIT);
     }
 
     /**

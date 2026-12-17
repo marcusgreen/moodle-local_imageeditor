@@ -65,6 +65,11 @@ class editor implements \core\output\named_templatable, \renderable {
     protected $size;
 
     /**
+     * @var int maxsize longest side, in pixels, that saved images are scaled down to; 0 for the default.
+     */
+    protected $maxsize;
+
+    /**
      * @var int draftitemid the draftitemid used when the image is rendered as a form field.
      */
     protected $draftitemid;
@@ -87,6 +92,7 @@ class editor implements \core\output\named_templatable, \renderable {
         $this->contextid = $data->contextid;
         $this->rounded = $data->rounded;
         $this->size = $data->size;
+        $this->maxsize = $data->maxsize ?? 0;
         $this->draftitemid = $data->draftitemid;
         $this->formelements = $data->formelements;
     }
@@ -138,6 +144,7 @@ class editor implements \core\output\named_templatable, \renderable {
             'contextid' => $this->contextid,
             'rounded' => $this->rounded,
             'size' => $this->size,
+            'maxsize' => $this->maxsize,
             'maxbytes' => get_max_upload_file_size(),
             'draftitemid' => $this->draftitemid,
             'formelements' => $this->formelements,

@@ -301,6 +301,30 @@
  };
 
  /**
+  * The longest side, in pixels, the form wants saved images scaled down to.
+  * 0 means the server default, and the image is saved as shown in the editor.
+  * @param {HTMLElement} target The editor wrapper
+  * @return {Number}
+  */
+ const getMaxSize = target => Number(target.getAttribute('data-maxsize')) || 0;
+
+ /**
+  * The scale that renders a region of the editor at the image's own
+  * resolution, but no larger than maxsize on its longest side.
+  * @param {HTMLElement} cropperImage The cropper image element
+  * @param {Number} width Width of the region in editor pixels
+  * @param {Number} height Height of the region in editor pixels
+  * @param {Number} maxsize Longest side in pixels
+  * @return {Number}
+  */
+ const getExportScale = (cropperImage, width, height, maxsize) => {
+     const [a, b] = cropperImage.$getTransform();
+     // How many editor pixels one image pixel covers, whatever the rotation.
+     const shown = Math.hypot(a, b) || 1;
+     return Math.min(1 / shown, maxsize / Math.max(width, height, 1));
+ };
+
+ /**
   * Set the background image
   * @param {HTMLElement} imageHandler DOM node of the editable image
   * @param {String} imageUrl the new background image url or data.
@@ -437,7 +461,8 @@
              component: target.getAttribute('data-component'),
              filearea: target.getAttribute('data-filearea'),
              contextid: target.getAttribute('data-contextid'),
-             draftitemid: target.getAttribute('data-draftitemid')
+             draftitemid: target.getAttribute('data-draftitemid'),
+             maxsize: getMaxSize(target)
          };
 
          confirmAction(target, getString('save', 'admin'), () => {
@@ -818,7 +843,13 @@
      // reset the image transform before it reloads and is re-fitted. Changes
      // stay in the browser until the user clicks "Save changes".
      const applyCrop = () => {
-         cropperSelection.$toCanvas().then(canvas => {
+         const maxsize = getMaxSize(target);
+         let options;
+         if (maxsize) {
+             const scale = getExportScale(cropperImage, cropperSelection.width, cropperSelection.height, maxsize);
+             options = {width: cropperSelection.width * scale};
+         }
+         cropperSelection.$toCanvas(options).then(canvas => {
              exitCropMode();
              return loadImageSource(canvas.toDataURL());
          }).then(pushState).catch(Notification.exception);
@@ -848,10 +879,31 @@
          }
      };
 
+     // The image to save. Without maxsize this is the editor canvas as shown.
+     // With maxsize it is only the area the image covers (no empty margins),
+     // at the image's own resolution up to maxsize.
+     const renderForSave = () => {
+         const maxsize = getMaxSize(target);
+         if (!maxsize) {
+             return cropperCanvas.$toCanvas();
+         }
+         const bounds = getImageBounds();
+         const scale = getExportScale(cropperImage, bounds.width, bounds.height, maxsize);
+         return cropperCanvas.$toCanvas({width: cropperCanvas.offsetWidth * scale}).then(full => {
+             const canvas = document.createElement('canvas');
+             canvas.width = Math.max(1, Math.round(bounds.width * scale));
+             canvas.height = Math.max(1, Math.round(bounds.height * scale));
+             canvas.getContext('2d').drawImage(full,
+                 bounds.x * scale, bounds.y * scale, canvas.width, canvas.height,
+                 0, 0, canvas.width, canvas.height);
+             return canvas;
+         });
+     };
+
      const persistImage = () => {
          const hiddenFormField = target.querySelector(selectors.regions.hiddenFormField);
          setSaving(true);
-         return cropperCanvas.$toCanvas().then(canvas => {
+         return renderForSave().then(canvas => {
              const dataurl = canvas.toDataURL('image/png');
              const ajaxParams = {
                  imagefilename: 'edited.png',
@@ -860,7 +912,8 @@
                  component: target.getAttribute('data-component'),
                  filearea: target.getAttribute('data-filearea'),
                  contextid: target.getAttribute('data-contextid'),
-                 draftitemid: target.getAttribute('data-draftitemid')
+                 draftitemid: target.getAttribute('data-draftitemid'),
+                 maxsize: getMaxSize(target)
              };
              return updateImage({params: ajaxParams}).then(result => {
                  if (result.success && result.fileurl) {

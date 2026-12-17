@@ -50,13 +50,19 @@ class update_image extends external_api {
                 'component' => new external_value(PARAM_COMPONENT, 'Not used', VALUE_OPTIONAL),
                 'filearea' => new external_value(PARAM_AREA, 'Not used', VALUE_OPTIONAL),
                 'contextid' => new external_value(PARAM_INT, 'Not used', VALUE_OPTIONAL),
+                'maxsize' => new external_value(
+                    PARAM_INT,
+                    'Longest side to scale down to, 0 for the default',
+                    VALUE_DEFAULT,
+                    0
+                ),
             ], 'Params wrapper', VALUE_REQUIRED),
         ]);
     }
 
     /**
-     * Save the image into the draft area, scaled down to imageeditor::MAX_SIZE,
-     * or clear the draft area.
+     * Save the image into the draft area, scaled down to the maxsize param
+     * (imageeditor::MAX_SIZE by default), or clear the draft area.
      *
      * @param array $params see execute_parameters().
      * @return array see execute_returns().
@@ -90,7 +96,8 @@ class update_image extends external_api {
         $binary = base64_decode($params['imagedata']);
         $file = $fs->create_file_from_string($record, $binary);
 
-        $resized = $file->resize_image(imageeditor::MAX_SIZE, imageeditor::MAX_SIZE);
+        $maxsize = imageeditor::get_max_size($params['maxsize']);
+        $resized = $file->resize_image($maxsize, $maxsize);
         if ($resized !== false) {
             // The resize_image() function always returns PNG data. Name the file to match,
             // otherwise a .jpg holding PNG data fails is_valid_image() and the

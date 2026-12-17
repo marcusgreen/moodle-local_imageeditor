@@ -66,7 +66,12 @@ class core_ai extends backend {
     }
 
     #[\Override]
-    public function generate(\context $context, string $prompt, int $draftitemid): ?string {
+    public function generate(
+        \context $context,
+        string $prompt,
+        int $draftitemid,
+        int $maxsize = imageeditor::MAX_SIZE
+    ): ?string {
         global $USER;
         $action = new \core_ai\aiactions\generate_image(
             contextid: $context->id,
@@ -95,7 +100,7 @@ class core_ai extends backend {
             'filepath' => '/',
             'filename' => 'aiimage.png',
         ], $generated);
-        return self::finish_draft_image($draftitemid) ? null : '';
+        return self::finish_draft_image($draftitemid, $maxsize) ? null : '';
     }
 
     /**

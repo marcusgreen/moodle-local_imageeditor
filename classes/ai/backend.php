@@ -93,9 +93,15 @@ abstract class backend {
      * @param \context $context the context the image is for.
      * @param string $prompt what the image should show.
      * @param int $draftitemid the draft area to put it in.
+     * @param int $maxsize longest side, in pixels, to scale the image down to.
      * @return string|null null on success, otherwise why it failed.
      */
-    abstract public function generate(\context $context, string $prompt, int $draftitemid): ?string;
+    abstract public function generate(
+        \context $context,
+        string $prompt,
+        int $draftitemid,
+        int $maxsize = imageeditor::MAX_SIZE
+    ): ?string;
 
     /**
      * A status, with the given values.
@@ -116,13 +122,14 @@ abstract class backend {
     }
 
     /**
-     * Scale the image in a draft area down to imageeditor::MAX_SIZE, as for an
+     * Scale the image in a draft area down to $maxsize, as for an
      * uploaded image, keeping it as the only file.
      *
      * @param int $draftitemid
+     * @param int $maxsize longest side in pixels.
      * @return \stored_file|null the image, or null if the draft area has none.
      */
-    protected static function finish_draft_image(int $draftitemid): ?\stored_file {
+    protected static function finish_draft_image(int $draftitemid, int $maxsize = imageeditor::MAX_SIZE): ?\stored_file {
         global $USER;
         $fs = get_file_storage();
         $usercontextid = \context_user::instance($USER->id)->id;
@@ -131,7 +138,7 @@ abstract class backend {
         if (!$file) {
             return null;
         }
-        $resized = $file->resize_image(imageeditor::MAX_SIZE, imageeditor::MAX_SIZE);
+        $resized = $file->resize_image($maxsize, $maxsize);
         $content = $resized !== false ? $resized : $file->get_content();
         $fs->delete_area_files($usercontextid, 'user', 'draft', $draftitemid);
         return $fs->create_file_from_string([

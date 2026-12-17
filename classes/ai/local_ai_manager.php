@@ -70,7 +70,12 @@ class local_ai_manager extends backend {
     }
 
     #[\Override]
-    public function generate(\context $context, string $prompt, int $draftitemid): ?string {
+    public function generate(
+        \context $context,
+        string $prompt,
+        int $draftitemid,
+        int $maxsize = imageeditor::MAX_SIZE
+    ): ?string {
         global $USER;
         // The connector writes the image straight into this draft area.
         get_file_storage()->delete_area_files(\context_user::instance($USER->id)->id, 'user', 'draft', $draftitemid);
@@ -82,7 +87,7 @@ class local_ai_manager extends backend {
         if ($response->get_code() !== 200) {
             return $response->get_errormessage() ?: '';
         }
-        return self::finish_draft_image($draftitemid) ? null : '';
+        return self::finish_draft_image($draftitemid, $maxsize) ? null : '';
     }
 
     /**

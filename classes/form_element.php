@@ -43,6 +43,8 @@ class form_element extends \MoodleQuickForm_filepicker {
         'component' => 'user',
         'contextid' => '',
         'filearea' => 'draft',
+        // Longest side of saved images in pixels; 0 uses imageeditor::MAX_SIZE.
+        'maxsize' => 0,
     ];
 
     /**
@@ -92,6 +94,8 @@ class form_element extends \MoodleQuickForm_filepicker {
             'component' => $this->_options['component'],
             'contextid' => $this->_options['contextid'],
             'filearea' => $this->_options['filearea'],
+            // Only sent when the form asks, so editors without it keep their behaviour.
+            'maxsize' => $this->_options['maxsize'] > 0 ? imageeditor::get_max_size((int) $this->_options['maxsize']) : 0,
             'draftitemid' => $draftitemid,
             'formelements' => ['name' => $elname, 'id' => $id, 'value' => $draftitemid],
         ];

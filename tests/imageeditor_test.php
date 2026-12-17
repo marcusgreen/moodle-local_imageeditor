@@ -67,6 +67,57 @@ final class imageeditor_test extends \advanced_testcase {
         $this->assertLessThanOrEqual(imageeditor::MAX_SIZE, $file->get_imageinfo()['width']);
     }
 
+    /**
+     * The large 1200x800 fixture, base64 encoded.
+     *
+     * @return string
+     */
+    protected function large_image(): string {
+        global $CFG;
+        return base64_encode(file_get_contents($CFG->dirroot .
+            '/local/imageeditor/tests/fixtures/sampleimages/large_1200x800.jpg'));
+    }
+
+    /**
+     * Save the large fixture with a maxsize and return the saved image's size.
+     *
+     * @param int $maxsize
+     * @return array width and height.
+     */
+    protected function save_large(int $maxsize): array {
+        global $USER;
+        $draftitemid = file_get_unused_draft_itemid();
+        update_image::execute([
+            'imagedata' => $this->large_image(),
+            'imagefilename' => 'big.jpg',
+            'draftitemid' => $draftitemid,
+            'maxsize' => $maxsize,
+        ]);
+        $usercontextid = \context_user::instance($USER->id)->id;
+        $files = get_file_storage()->get_area_files($usercontextid, 'user', 'draft', $draftitemid, 'id', false);
+        $info = reset($files)->get_imageinfo();
+        return [$info['width'], $info['height']];
+    }
+
+    public function test_maxsize_scales_to_requested_size(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+
+        // No maxsize: the default.
+        $this->assertSame([imageeditor::MAX_SIZE, 375], $this->save_large(0));
+        // Larger than the image: kept at its own size, never scaled up.
+        $this->assertSame([1200, 800], $this->save_large(1500));
+        $this->assertSame([900, 600], $this->save_large(900));
+    }
+
+    public function test_get_max_size(): void {
+        $this->assertSame(imageeditor::MAX_SIZE, imageeditor::get_max_size());
+        $this->assertSame(imageeditor::MAX_SIZE, imageeditor::get_max_size(-5));
+        $this->assertSame(1200, imageeditor::get_max_size(1200));
+        // A client cannot ask for more than the limit.
+        $this->assertSame(imageeditor::MAX_SIZE_LIMIT, imageeditor::get_max_size(100000));
+    }
+
     public function test_delete_clears_draft_area(): void {
         global $USER;
         $this->resetAfterTest();
